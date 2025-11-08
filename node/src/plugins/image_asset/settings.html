@@ -1,0 +1,19 @@
+<div class="form-group">
+    <label for="asset_path" class="form-label">Asset File Path:</label>
+    <input type="text"
+           id="asset_path"
+           name="asset_path"
+           placeholder="Path to image file (e.g., /path/to/image.png)"
+           required
+           class="form-input">
+    <small class="form-help">Enter the full path to an image file on the system. Supported formats: PNG, JPG, JPEG, GIF, BMP, WebP</small>
+</div>
+
+<script>
+    // Populate form values from plugin settings
+    document.addEventListener('DOMContentLoaded', () => {
+        if (loadPluginSettings && pluginSettings.asset_path) {
+            document.getElementById('asset_path').value = pluginSettings.asset_path;
+        }
+    });
+</script>

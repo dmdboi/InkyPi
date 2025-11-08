@@ -1,0 +1,447 @@
+<!-- Settings Header -->
+<div class="mb-8">
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">Device Settings</h2>
+    <p class="text-gray-600">Configure your InkyPi display settings</p>
+</div>
+
+<!-- Settings Form -->
+<form x-data="settingsForm()" @submit.prevent="saveSettings" class="space-y-8">
+    <!-- Device Information -->
+    <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Device Information</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="deviceName" class="block text-sm font-medium text-gray-700 mb-2">
+                    Device Name
+                </label>
+                <input
+                    type="text"
+                    id="deviceName"
+                    x-model="settings.name"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="My InkyPi Display"
+                >
+            </div>
+
+            <div>
+                <label for="displayType" class="block text-sm font-medium text-gray-700 mb-2">
+                    Display Type
+                </label>
+                <select
+                    id="displayType"
+                    x-model="settings.display_type"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                    <option value="inky">Inky (e-ink)</option>
+                    <option value="mock">Mock (testing)</option>
+                    <option value="waveshare">Waveshare</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Display Configuration -->
+    <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Display Configuration</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <label for="orientation" class="block text-sm font-medium text-gray-700 mb-2">
+                    Orientation
+                </label>
+                <select
+                    id="orientation"
+                    x-model="settings.orientation"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                    <option value="horizontal">Horizontal</option>
+                    <option value="vertical">Vertical</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="resolution_width" class="block text-sm font-medium text-gray-700 mb-2">
+                    Width
+                </label>
+                <input
+                    type="number"
+                    id="resolution_width"
+                    x-model="settings.resolution[0]"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    min="100"
+                    max="2000"
+                >
+            </div>
+
+            <div>
+                <label for="resolution_height" class="block text-sm font-medium text-gray-700 mb-2">
+                    Height
+                </label>
+                <input
+                    type="number"
+                    id="resolution_height"
+                    x-model="settings.resolution[1]"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    min="100"
+                    max="2000"
+                >
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <label class="flex items-center">
+                <input
+                    type="checkbox"
+                    x-model="settings.inverted_image"
+                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                >
+                <span class="ml-2 text-sm text-gray-700">Invert image colors</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Timing Settings -->
+    <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Timing Settings</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label for="timezone" class="block text-sm font-medium text-gray-700 mb-2">
+                    Timezone
+                </label>
+                <select
+                    id="timezone"
+                    x-model="settings.timezone"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                    <option value="UTC">UTC</option>
+                    <option value="America/New_York">Eastern Time</option>
+                    <option value="America/Chicago">Central Time</option>
+                    <option value="America/Denver">Mountain Time</option>
+                    <option value="America/Los_Angeles">Pacific Time</option>
+                    <option value="Europe/London">London</option>
+                    <option value="Europe/Paris">Paris</option>
+                    <option value="Asia/Tokyo">Tokyo</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="timeFormat" class="block text-sm font-medium text-gray-700 mb-2">
+                    Time Format
+                </label>
+                <select
+                    id="timeFormat"
+                    x-model="settings.time_format"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                    <option value="12h">12 Hour (AM/PM)</option>
+                    <option value="24h">24 Hour</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <label class="flex items-center">
+                <input
+                    type="checkbox"
+                    x-model="settings.log_system_stats"
+                    class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                >
+                <span class="ml-2 text-sm text-gray-700">Log system statistics</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Plugin Cycle Settings -->
+    <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Plugin Cycle Settings</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label for="cycleInterval" class="block text-sm font-medium text-gray-700 mb-2">
+                    Cycle Interval
+                </label>
+                <input
+                    type="number"
+                    id="cycleInterval"
+                    x-model="settings.plugin_cycle_interval_seconds"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    min="60"
+                    max="86400"
+                    step="60"
+                >
+            </div>
+
+            <div class="flex items-end">
+                <span class="text-sm text-gray-600" x-text="formatIntervalText()">
+                    seconds
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Enhancement Settings -->
+    <div class="bg-white rounded-lg border border-gray-200 p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Image Enhancement</h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+                <label for="saturation" class="block text-sm font-medium text-gray-700 mb-2">
+                    Saturation: <span x-text="settings.image_settings?.saturation || 1.0"></span>
+                </label>
+                <input
+                    type="range"
+                    id="saturation"
+                    x-model="settings.image_settings.saturation"
+                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    min="0"
+                    max="2"
+                    step="0.1"
+                >
+            </div>
+
+            <div>
+                <label for="contrast" class="block text-sm font-medium text-gray-700 mb-2">
+                    Contrast: <span x-text="settings.image_settings?.contrast || 1.0"></span>
+                </label>
+                <input
+                    type="range"
+                    id="contrast"
+                    x-model="settings.image_settings.contrast"
+                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    min="0"
+                    max="2"
+                    step="0.1"
+                >
+            </div>
+
+            <div>
+                <label for="brightness" class="block text-sm font-medium text-gray-700 mb-2">
+                    Brightness: <span x-text="settings.image_settings?.brightness || 1.0"></span>
+                </label>
+                <input
+                    type="range"
+                    id="brightness"
+                    x-model="settings.image_settings.brightness"
+                    class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                    min="0"
+                    max="2"
+                    step="0.1"
+                >
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+        <div class="flex space-x-4">
+            <button
+                type="button"
+                @click="rebootDevice"
+                class="px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors"
+                x-bind:disabled="loading"
+            >
+                <span x-show="!loading">Reboot Device</span>
+                <span x-show="loading" x-text="currentAction"></span>
+            </button>
+
+            <button
+                type="button"
+                @click="shutdownDevice"
+                class="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                x-bind:disabled="loading"
+            >
+                <span x-show="!loading">Shutdown Device</span>
+                <span x-show="loading" x-text="currentAction"></span>
+            </button>
+        </div>
+
+        <div class="flex space-x-4">
+            <button
+                type="button"
+                @click="downloadLogs"
+                class="px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
+            >
+                Download Logs
+            </button>
+
+            <button
+                type="submit"
+                class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                x-bind:disabled="loading"
+            >
+                <span x-show="!loading">Save Settings</span>
+                <span x-show="loading">Saving...</span>
+            </button>
+        </div>
+    </div>
+</form>
+
+<script>
+function settingsForm() {
+    return {
+        settings: {
+            name: '{{config.name}}' || 'InkyPi',
+            display_type: '{{config.display_type}}' || 'mock',
+            orientation: '{{config.orientation}}' || 'horizontal',
+            resolution: [{{config.resolution.[0]}}, {{config.resolution.[1]}}],
+            inverted_image: {{config.inverted_image}} || false,
+            timezone: '{{config.timezone}}' || 'UTC',
+            time_format: '{{config.time_format}}' || '24h',
+            log_system_stats: {{config.log_system_stats}} || false,
+            plugin_cycle_interval_seconds: {{config.plugin_cycle_interval_seconds}} || 3600,
+            image_settings: {
+                saturation: {{config.image_settings.saturation}} || 1.0,
+                contrast: {{config.image_settings.contrast}} || 1.0,
+                brightness: {{config.image_settings.brightness}} || 1.0
+            }
+        },
+        loading: false,
+        currentAction: '',
+
+        formatInterval(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            if (hours > 0) {
+                return `${hours}h ${minutes}m`;
+            }
+            return `${minutes}m`;
+        },
+
+        formatIntervalText() {
+            return `seconds (${this.formatInterval(this.settings.plugin_cycle_interval_seconds)})`;
+        },
+
+        async saveSettings() {
+            this.loading = true;
+
+            try {
+                const response = await fetch('/api/settings', {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(this.settings)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    this.showNotification('Settings saved successfully!', 'success');
+                } else {
+                    this.showNotification('Failed to save settings: ' + result.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error saving settings:', error);
+                this.showNotification('Error saving settings', 'error');
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        async rebootDevice() {
+            if (!confirm('Are you sure you want to reboot the device?')) return;
+
+            this.loading = true;
+            this.currentAction = 'Rebooting...';
+
+            try {
+                const response = await fetch('/api/settings/shutdown', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reboot: true })
+                });
+
+                if (response.ok) {
+                    this.showNotification('Device is rebooting...', 'info');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 5000);
+                } else {
+                    throw new Error('Failed to reboot device');
+                }
+            } catch (error) {
+                console.error('Error rebooting device:', error);
+                this.showNotification('Failed to reboot device', 'error');
+                this.loading = false;
+                this.currentAction = '';
+            }
+        },
+
+        async shutdownDevice() {
+            if (!confirm('Are you sure you want to shutdown the device?')) return;
+
+            this.loading = true;
+            this.currentAction = 'Shutting down...';
+
+            try {
+                const response = await fetch('/api/settings/shutdown', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ reboot: false })
+                });
+
+                if (response.ok) {
+                    this.showNotification('Device is shutting down...', 'info');
+                } else {
+                    throw new Error('Failed to shutdown device');
+                }
+            } catch (error) {
+                console.error('Error shutting down device:', error);
+                this.showNotification('Failed to shutdown device', 'error');
+                this.loading = false;
+                this.currentAction = '';
+            }
+        },
+
+        async downloadLogs() {
+            try {
+                const response = await fetch('/api/settings/logs?hours=24');
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'inkypi_logs.txt';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                } else {
+                    throw new Error('Failed to download logs');
+                }
+            } catch (error) {
+                console.error('Error downloading logs:', error);
+                this.showNotification('Failed to download logs', 'error');
+            }
+        },
+
+        showNotification(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            };
+
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <span>${message}</span>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+    }
+}
+</script>

@@ -1,0 +1,494 @@
+<!-- Playlists Header -->
+<div class="mb-8">
+    <h2 class="text-2xl font-bold text-gray-800 mb-2">Playlist Management</h2>
+    <p class="text-gray-600">Manage your display playlists and plugin schedules</p>
+</div>
+
+<!-- Create New Playlist Button -->
+<div class="mb-6">
+    <button
+        @click="showCreateModal = true"
+        class="inky-button text-white px-6 py-3 rounded-lg font-medium flex items-center space-x-2"
+    >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+        </svg>
+        <span>Create New Playlist</span>
+    </button>
+</div>
+
+<!-- Playlists List -->
+<div class="space-y-6" x-show="!loading" x-data="playlistsManager()">
+    <template x-for="playlist in playlists" :key="playlist.name">
+        <div class="bg-white rounded-lg border border-gray-200 p-6">
+            <!-- Playlist Header -->
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <h3 class="text-lg font-semibold text-gray-800" x-text="playlist.name"></h3>
+                        <span
+                            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                            :class="playlist.name === activePlaylist ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'"
+                        >
+                            <span x-text="playlist.name === activePlaylist ? 'Active' : 'Inactive'"></span>
+                        </span>
+                    </div>
+                    <span class="text-sm text-gray-600">
+                        <span x-text="formatTime(playlist.start_time)"></span> - <span x-text="formatTime(playlist.end_time)"></span>
+                    </span>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button
+                        @click="editPlaylist(playlist)"
+                        class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
+                    >
+                        Edit
+                    </button>
+                    <button
+                        @click="deletePlaylist(playlist.name)"
+                        class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </div>
+
+            <!-- Plugin Instances -->
+            <div class="space-y-3">
+                <h4 class="font-medium text-gray-700 mb-2">Plugin Instances</h4>
+
+                <template x-if="playlist.plugins && playlist.plugins.length > 0">
+                    <div class="space-y-2">
+                        <template x-for="plugin in playlist.plugins" :key="plugin.name">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+                                        <span class="text-white font-bold text-sm" x-text="plugin.name.charAt(0).toUpperCase()"></span>
+                                    </div>
+                                    <div>
+                                        <span class="font-medium text-gray-900" x-text="plugin.name"></span>
+                                        <span class="text-sm text-gray-600 ml-2" x-text="plugin.plugin_id"></span>
+                                    </div>
+                                    <template x-if="isCurrentlyDisplayed(playlist.name, plugin.name)">
+                                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            Displaying Now
+                                        </span>
+                                    </template>
+                                </div>
+
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm text-gray-600" x-text="formatRefreshInterval(plugin.refresh)"></span>
+                                    <button
+                                        @click="displayPlugin(playlist.name, plugin.plugin_id, plugin.name)"
+                                        class="px-3 py-1 text-sm bg-green-100 text-green-700 rounded hover:bg-green-200 transition-colors"
+                                    >
+                                        Display Now
+                                    </button>
+                                    <button
+                                        @click="editPlugin(playlist.name, plugin)"
+                                        class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
+                                    >
+                                        Edit
+                                    </button>
+                                    <button
+                                        @click="deletePlugin(playlist.name, plugin.plugin_id, plugin.name)"
+                                        class="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template x-if="!playlist.plugins || playlist.plugins.length === 0">
+                    <div class="text-center py-8 text-gray-500">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                        </svg>
+                        <p>No plugins in this playlist yet</p>
+                        <button class="mt-2 text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            Add your first plugin
+                        </button>
+                    </div>
+                </template>
+
+                <!-- Add Plugin Button -->
+                <div class="pt-4 border-t border-gray-200">
+                    <button
+                        @click="addPluginToPlaylist(playlist.name)"
+                        class="w-full py-2 px-4 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                    >
+                        + Add Plugin to Playlist
+                    </button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template x-if="playlists.length === 0">
+        <div class="text-center py-12">
+            <svg class="mx-auto h-24 w-24 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+            </svg>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No playlists yet</h3>
+            <p class="text-gray-600 mb-4">Create your first playlist to start displaying content</p>
+            <button
+                @click="showCreateModal = true"
+                class="inky-button text-white px-6 py-3 rounded-lg font-medium"
+            >
+                Create Your First Playlist
+            </button>
+        </div>
+    </template>
+</div>
+
+<!-- Loading State -->
+<div x-show="loading" class="flex items-center justify-center py-12">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    <span class="ml-3 text-gray-600">Loading playlists...</span>
+</div>
+
+<!-- Create/Edit Playlist Modal -->
+<div
+    x-show="showCreateModal || showEditModal"
+    x-cloak
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+    @keydown.escape.window="closeModals"
+>
+    <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-800" x-text="showCreateModal ? 'Create New Playlist' : 'Edit Playlist'"></h3>
+            <button @click="closeModals" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form @submit.prevent="savePlaylist">
+            <div class="space-y-4">
+                <div>
+                    <label for="playlistName" class="block text-sm font-medium text-gray-700 mb-1">
+                        Playlist Name
+                    </label>
+                    <input
+                        type="text"
+                        id="playlistName"
+                        x-model="currentPlaylist.name"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        required
+                    >
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="startTime" class="block text-sm font-medium text-gray-700 mb-1">
+                            Start Time
+                        </label>
+                        <select
+                            id="startTime"
+                            x-model="currentPlaylist.start_time"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                            <template x-for="time in timeOptions" :key="time">
+                                <option :value="time" x-text="time"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="endTime" class="block text-sm font-medium text-gray-700 mb-1">
+                            End Time
+                        </label>
+                        <select
+                            id="endTime"
+                            x-model="currentPlaylist.end_time"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        >
+                            <template x-for="time in timeOptions" :key="time">
+                                <option :value="time" x-text="time"></option>
+                            </template>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3 mt-6">
+                <button
+                    type="button"
+                    @click="closeModals"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="submit"
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors"
+                    x-bind:disabled="saving"
+                >
+                    <span x-show="!saving" x-text="showCreateModal ? 'Create' : 'Save'"></span>
+                    <span x-show="saving">Saving...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function playlistsManager() {
+    return {
+        playlists: {{json playlists}},
+        activePlaylist: '{{activePlaylist}}' || null,
+        loading: false,
+        showCreateModal: false,
+        showEditModal: false,
+        saving: false,
+        currentPlaylist: {
+            name: '',
+            start_time: '00:00',
+            end_time: '24:00'
+        },
+        timeOptions: [
+            '00:00', '00:15', '00:30', '00:45',
+            '01:00', '01:15', '01:30', '01:45',
+            '02:00', '02:15', '02:30', '02:45',
+            '03:00', '03:15', '03:30', '03:45',
+            '04:00', '04:15', '04:30', '04:45',
+            '05:00', '05:15', '05:30', '05:45',
+            '06:00', '06:15', '06:30', '06:45',
+            '07:00', '07:15', '07:30', '07:45',
+            '08:00', '08:15', '08:30', '08:45',
+            '09:00', '09:15', '09:30', '09:45',
+            '10:00', '10:15', '10:30', '10:45',
+            '11:00', '11:15', '11:30', '11:45',
+            '12:00', '12:15', '12:30', '12:45',
+            '13:00', '13:15', '13:30', '13:45',
+            '14:00', '14:15', '14:30', '14:45',
+            '15:00', '15:15', '15:30', '15:45',
+            '16:00', '16:15', '16:30', '16:45',
+            '17:00', '17:15', '17:30', '17:45',
+            '18:00', '18:15', '18:30', '18:45',
+            '19:00', '19:15', '19:30', '19:45',
+            '20:00', '20:15', '20:30', '20:45',
+            '21:00', '21:15', '21:30', '21:45',
+            '22:00', '22:15', '22:30', '22:45',
+            '23:00', '23:15', '23:30', '23:45',
+            '24:00'
+        ],
+
+        init() {
+            this.loadPlaylists();
+        },
+
+        async loadPlaylists() {
+            this.loading = true;
+            try {
+                const response = await fetch('/api/playlists');
+                const result = await response.json();
+                if (result.success) {
+                    this.playlists = result.data.playlists || [];
+                    this.activePlaylist = result.data.active_playlist || null;
+                }
+            } catch (error) {
+                console.error('Error loading playlists:', error);
+                this.showNotification('Failed to load playlists', 'error');
+            } finally {
+                this.loading = false;
+            }
+        },
+
+        formatTime(time) {
+            if (time === '24:00') return '24:00';
+            const [hours, minutes] = time.split(':');
+            const hour = parseInt(hours);
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+            const displayHour = hour % 12 || 12;
+            return `${displayHour}:${minutes} ${ampm}`;
+        },
+
+        formatRefreshInterval(refresh) {
+            if (refresh.interval) {
+                const hours = Math.floor(refresh.interval / 3600);
+                const minutes = Math.floor((refresh.interval % 3600) / 60);
+                if (hours > 0) {
+                    return `Every ${hours}h ${minutes}m`;
+                }
+                return `Every ${minutes}m`;
+            } else if (refresh.scheduled) {
+                return `Daily at ${this.formatTime(refresh.scheduled)}`;
+            }
+            return 'Unknown';
+        },
+
+        isCurrentlyDisplayed(playlistName, pluginName) {
+            // TODO: Implement current display status
+            return false;
+        },
+
+        showCreateModal: false,
+        showEditModal: false,
+
+        createNewPlaylist() {
+            this.currentPlaylist = {
+                name: '',
+                start_time: '00:00',
+                end_time: '24:00'
+            };
+            this.showCreateModal = true;
+        },
+
+        editPlaylist(playlist) {
+            this.currentPlaylist = { ...playlist };
+            this.showEditModal = true;
+        },
+
+        closeModals() {
+            this.showCreateModal = false;
+            this.showEditModal = false;
+            this.currentPlaylist = {
+                name: '',
+                start_time: '00:00',
+                end_time: '24:00'
+            };
+        },
+
+        async savePlaylist() {
+            this.saving = true;
+            try {
+                const isEdit = this.showEditModal;
+                const url = isEdit ? `/api/playlists/${this.currentPlaylist.name}` : '/api/playlists';
+                const method = isEdit ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(this.currentPlaylist)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    this.showNotification(`Playlist ${isEdit ? 'updated' : 'created'} successfully`, 'success');
+                    this.closeModals();
+                    this.loadPlaylists();
+                } else {
+                    this.showNotification(`Failed to ${isEdit ? 'update' : 'create'} playlist: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error saving playlist:', error);
+                this.showNotification('Error saving playlist', 'error');
+            } finally {
+                this.saving = false;
+            }
+        },
+
+        async deletePlaylist(playlistName) {
+            if (!confirm(`Are you sure you want to delete the playlist "${playlistName}"?`)) return;
+
+            try {
+                const response = await fetch(`/api/playlists/${playlistName}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    this.showNotification('Playlist deleted successfully', 'success');
+                    this.loadPlaylists();
+                } else {
+                    this.showNotification(`Failed to delete playlist: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting playlist:', error);
+                this.showNotification('Error deleting playlist', 'error');
+            }
+        },
+
+        addPluginToPlaylist(playlistName) {
+            // TODO: Implement add plugin modal
+            this.showNotification('Add plugin feature coming soon', 'info');
+        },
+
+        editPlugin(playlistName, plugin) {
+            // TODO: Implement edit plugin modal
+            this.showNotification('Edit plugin feature coming soon', 'info');
+        },
+
+        async displayPlugin(playlistName, pluginId, pluginName) {
+            try {
+                const response = await fetch('/api/plugins/display', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        playlist_name: playlistName,
+                        plugin_id: pluginId,
+                        instance_name: pluginName
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    this.showNotification('Plugin displayed successfully', 'success');
+                } else {
+                    this.showNotification(`Failed to display plugin: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error displaying plugin:', error);
+                this.showNotification('Error displaying plugin', 'error');
+            }
+        },
+
+        async deletePlugin(playlistName, pluginId, pluginName) {
+            if (!confirm(`Are you sure you want to delete the plugin "${pluginName}"?`)) return;
+
+            try {
+                const response = await fetch(`/api/plugins/${pluginId}/instances/${pluginName}?playlist_name=${playlistName}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    this.showNotification('Plugin deleted successfully', 'success');
+                    this.loadPlaylists();
+                } else {
+                    this.showNotification(`Failed to delete plugin: ${result.error}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error deleting plugin:', error);
+                this.showNotification('Error deleting plugin', 'error');
+            }
+        },
+
+        showNotification(message, type = 'info') {
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500'
+            };
+
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 max-w-sm`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <span>${message}</span>
+                </div>
+            `;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+    }
+}
+</script>

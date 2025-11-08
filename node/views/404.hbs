@@ -1,0 +1,29 @@
+<!-- Subtle frame container -->
+<div class="frame">
+  <!-- Page Title -->
+  <header class="header">
+    <h1>{{config.name}}</h1>
+    <a href="/settings" class="settings-button">
+      <img src="/static/icons/settings.png" title="Settings" alt="settings icon" class="icon-image" />
+    </a>
+    <a href="/playlist/playlist" class="settings-button">
+      <img src="/static/icons/playlist.png" title="Playlists" alt="playlists icon" class="icon-image" />
+    </a>
+  </header>
+
+  <!-- Display the current image -->
+  <div class="image-container">
+    <img src="/static/images/current_image.png" alt="Current Image" />
+  </div>
+
+  <!-- Separator -->
+  <div class="separator"></div>
+  <h2 class="plugins-title">Plugins</h2>
+  <div class="button-grid">
+    {{#each plugins}}
+      <a href="/plugin/{{id}}" class="icon-button" title="{{display_name}}">
+        <img src="/plugin/images/{{id}}/icon.png" alt="{{display_name}} icon" class="icon-image" />
+      </a>
+    {{/each}}
+  </div>
+</div>
